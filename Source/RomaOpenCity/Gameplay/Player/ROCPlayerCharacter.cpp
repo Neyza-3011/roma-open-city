@@ -44,6 +44,14 @@ AROCPlayerCharacter::AROCPlayerCharacter()
 	FirstPersonCamera->SetActive(false);
 }
 
+void AROCPlayerCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+	SetFirstPersonView(false);
+}
+
 void AROCPlayerCharacter::PawnClientRestart()
 {
 	Super::PawnClientRestart();
@@ -90,8 +98,9 @@ void AROCPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	}
 	if (JumpAction)
 	{
-		EnhancedInput->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
-		EnhancedInput->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
+		EnhancedInput->BindAction(JumpAction, ETriggerEvent::Started, this, &AROCPlayerCharacter::StartJump);
+		EnhancedInput->BindAction(JumpAction, ETriggerEvent::Completed, this, &AROCPlayerCharacter::StopJump);
+		EnhancedInput->BindAction(JumpAction, ETriggerEvent::Canceled, this, &AROCPlayerCharacter::StopJump);
 	}
 	if (SprintAction)
 	{
@@ -127,15 +136,23 @@ void AROCPlayerCharacter::Look(const FInputActionValue& Value)
 	AddControllerPitchInput(LookAxis.Y);
 }
 
+void AROCPlayerCharacter::StartJump()
+{
+	Jump();
+}
+
+void AROCPlayerCharacter::StopJump()
+{
+	StopJumping();
+}
+
 void AROCPlayerCharacter::StartSprint()
 {
-	bIsSprinting = true;
 	GetCharacterMovement()->MaxWalkSpeed = SprintSpeed;
 }
 
 void AROCPlayerCharacter::StopSprint()
 {
-	bIsSprinting = false;
 	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 }
 
@@ -159,7 +176,6 @@ void AROCPlayerCharacter::SetFirstPersonView(bool bEnableFirstPerson)
 	bUseControllerRotationYaw = bIsFirstPerson;
 	GetCharacterMovement()->bOrientRotationToMovement = !bIsFirstPerson;
 
-	// Hide the full character mesh from its own view in first person.
 	if (GetMesh())
 	{
 		GetMesh()->SetOwnerNoSee(bIsFirstPerson);
