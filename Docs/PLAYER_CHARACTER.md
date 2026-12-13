@@ -14,11 +14,13 @@ The C++ character provides basic movement, look, jump, sprint, and switching bet
    - Jump: Boolean/digital
    - Sprint: Boolean/digital
    - Toggle View: Boolean/digital
+   - Interact: Boolean/digital
 4. Map Move to WASD using the appropriate Enhanced Input modifiers so W/S drive the Y axis and A/D drive the X axis.
 5. Map Look to mouse X/Y; configure Y inversion to taste.
 6. Assign the actions and mapping context to the character Blueprint.
-7. Set the Blueprint as the Default Pawn Class in the active GameMode. Ensure the current level uses that GameMode and has a PlayerStart.
-8. Test in Play In Editor (PIE).
+7. Map Interact to E (or another preferred key).
+8. Set the Blueprint as the Default Pawn Class in the active GameMode. Ensure the current level uses that GameMode and has a PlayerStart.
+9. Test in Play In Editor (PIE).
 
 ## Native behavior
 
@@ -27,6 +29,7 @@ The C++ character provides basic movement, look, jump, sprint, and switching bet
 - Jump is bound on action start and released on action completion.
 - Third-person camera uses a spring arm; first-person camera is attached to the character root.
 - Toggle View switches cameras and rotation behavior.
+- Interact calls the interaction component, which re-traces the view and validates the target before invoking it.
 - The full character mesh is hidden from the owning view in first person; a dedicated first-person arms mesh is not included.
 - The mapping context is added when the locally controlled pawn restarts/possesses.
 
