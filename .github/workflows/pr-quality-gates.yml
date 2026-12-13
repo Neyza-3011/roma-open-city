@@ -1,0 +1,92 @@
+name: PR Quality Gates
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-checks:
+    name: Repository and roadmap validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate required project documents
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s README.md
+          test -s IMPLEMENTATION_PLAN.json
+          test -s Docs/ARCHITECTURE.md
+          test -s .gitignore
+
+      - name: Validate implementation plan JSON
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("IMPLEMENTATION_PLAN.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+
+          assert data.get("project") == "ROMA: OPEN CITY", "Unexpected project name"
+          assert data.get("platform") == "Windows PC", "Platform must be explicit"
+          assert data.get("mode") == "single-player offline", "Game mode must be explicit"
+
+          milestones = data.get("milestones")
+          assert isinstance(milestones, list) and milestones, "No milestones defined"
+          ids = [m.get("id") for m in milestones]
+          assert len(ids) == len(set(ids)), "Duplicate milestone IDs"
+
+          allowed = {
+              "NOT_STARTED", "IN_PROGRESS", "BLOCKED",
+              "IMPLEMENTED_UNVERIFIED", "DONE_VERIFIED"
+          }
+          for milestone in milestones:
+              assert milestone.get("id"), "Milestone missing id"
+              assert milestone.get("name"), "Milestone missing name"
+              assert milestone.get("status") in allowed, (
+                  f"Invalid status for {milestone.get('id')}"
+              )
+              assert milestone.get("acceptance"), (
+                  f"Milestone {milestone.get('id')} has no acceptance criteria"
+              )
+          print(f"Validated {len(milestones)} milestones.")
+          PY
+
+      - name: Check for accidental generated Unreal artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -E '(^|/)(Binaries|DerivedDataCache|Intermediate|Saved)/'; then
+            echo "::error::Generated Unreal directories must not be tracked."
+            exit 1
+          fi
+
+      - name: Detect Unreal project and report build capability
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t projects < <(find . -type f -name '*.uproject' -not -path './.git/*')
+          if [ "${#projects[@]}" -eq 0 ]; then
+            echo "No .uproject file exists yet. Unreal compilation is not applicable at this stage."
+            echo "This workflow currently validates repository structure and project documentation only."
+          else
+            printf 'Found Unreal project(s):\n'
+            printf ' - %s\n' "${projects[@]}"
+            echo "::notice::Project file detected. A real UE build gate still requires a runner with the matching Unreal Engine installation and toolchain."
+          fi
