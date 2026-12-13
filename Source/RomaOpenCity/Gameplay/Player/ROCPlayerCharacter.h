@@ -12,9 +12,7 @@ struct FInputActionValue;
 
 /**
  * Initial single-player character foundation.
- *
- * Input assets are assigned in a Blueprint subclass. The mapping context should
- * define Move (Vector2D), Look (Vector2D), Jump, Sprint and ToggleView actions.
+ * Input assets are assigned in a Blueprint subclass.
  */
 UCLASS(Blueprintable)
 class ROMAOPENCITY_API AROCPlayerCharacter : public ACharacter
@@ -24,6 +22,7 @@ class ROMAOPENCITY_API AROCPlayerCharacter : public ACharacter
 public:
 	AROCPlayerCharacter();
 
+	virtual void BeginPlay() override;
 	virtual void PawnClientRestart() override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
@@ -72,10 +71,11 @@ public:
 protected:
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
+	void StartJump();
+	void StopJump();
 	void StartSprint();
 	void StopSprint();
 
 private:
 	bool bIsFirstPerson = false;
-	bool bIsSprinting = false;
 };
