@@ -1,12 +1,12 @@
 {
   "project": "ROMA: OPEN CITY",
   "version": 1,
-  "status": "NOT_STARTED",
+  "status": "IN_PROGRESS",
   "source_of_truth": "GitHub repository",
   "engine": {
     "name": "Unreal Engine",
     "major_version": 5,
-    "exact_version": "TO_BE_SELECTED_AND_PINNED"
+    "exact_version": "5.9.0"
   },
   "platform": "Windows PC",
   "mode": "single-player offline",
@@ -41,7 +41,7 @@
     {
       "id": "M1",
       "name": "Character controller",
-      "status": "NOT_STARTED",
+      "status": "IMPLEMENTED_UNVERIFIED",
       "deliverables": [
         "Enhanced Input setup",
         "Third-person movement and camera",
@@ -57,7 +57,7 @@
     {
       "id": "M2",
       "name": "Rome-inspired district blockout",
-      "status": "NOT_STARTED",
+      "status": "IMPLEMENTED_UNVERIFIED",
       "deliverables": [
         "One compact original district",
         "Roads, sidewalks, landmarks and collision",
@@ -135,7 +135,7 @@
     }
   ],
   "verification_policy": {
-    "current_repository_state": "Documentation only until an Unreal project is generated",
+    "current_repository_state": "Unreal Engine 5.9.0 C++ project shell and initial character, interaction, and district blockout source are present on main; local build and PIE verification remain pending.",
     "no_claim_without_evidence": true,
     "required_evidence": [
       "Exact engine version",
