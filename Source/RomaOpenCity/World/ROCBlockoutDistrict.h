@@ -5,6 +5,7 @@
 #include "ROCBlockoutDistrict.generated.h"
 
 class UInstancedStaticMeshComponent;
+class USceneComponent;
 
 /**
  * Editor-time greybox generator for an original, Rome-inspired street grid.
