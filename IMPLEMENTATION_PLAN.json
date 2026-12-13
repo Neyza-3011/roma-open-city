@@ -1,0 +1,147 @@
+{
+  "project": "ROMA: OPEN CITY",
+  "version": 1,
+  "status": "NOT_STARTED",
+  "source_of_truth": "GitHub repository",
+  "engine": {
+    "name": "Unreal Engine",
+    "major_version": 5,
+    "exact_version": "TO_BE_SELECTED_AND_PINNED"
+  },
+  "platform": "Windows PC",
+  "mode": "single-player offline",
+  "implementation": [
+    "C++",
+    "Blueprints"
+  ],
+  "principles": [
+    "Small milestones with measurable acceptance criteria",
+    "No feature marked DONE_VERIFIED without build or test evidence",
+    "Prefer native Unreal systems before custom infrastructure",
+    "No online multiplayer, monetization, or unrelated scope without approval",
+    "Use original or properly licensed assets only"
+  ],
+  "milestones": [
+    {
+      "id": "M0",
+      "name": "Project foundation",
+      "status": "IN_PROGRESS",
+      "deliverables": [
+        "Select and document exact Unreal Engine version",
+        "Create native Unreal project and source module",
+        "Add Unreal-aware .gitignore and Git LFS policy",
+        "Confirm clean local editor open and Development Editor build"
+      ],
+      "acceptance": [
+        "Project opens without errors on a clean checkout",
+        "Development Editor target builds",
+        "No generated Intermediate, Saved, DerivedDataCache or Binaries artifacts tracked"
+      ]
+    },
+    {
+      "id": "M1",
+      "name": "Character controller",
+      "status": "NOT_STARTED",
+      "deliverables": [
+        "Enhanced Input setup",
+        "Third-person movement and camera",
+        "First-person camera mode",
+        "Basic interaction interface and trace"
+      ],
+      "acceptance": [
+        "Movement, jumping and camera mode work in PIE",
+        "Interaction only targets valid interactables",
+        "Input works after possession and respawn"
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "Rome-inspired district blockout",
+      "status": "NOT_STARTED",
+      "deliverables": [
+        "One compact original district",
+        "Roads, sidewalks, landmarks and collision",
+        "Basic navigation boundaries"
+      ],
+      "acceptance": [
+        "Player can traverse the district without getting stuck",
+        "World scale and traversal loop documented",
+        "No copied proprietary map or unlicensed assets"
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "Vehicle prototype",
+      "status": "NOT_STARTED",
+      "deliverables": [
+        "Driveable vehicle",
+        "Enter/exit interaction",
+        "Vehicle camera and reset/recovery"
+      ],
+      "acceptance": [
+        "Enter/exit state is consistent",
+        "Collision and possession transitions work",
+        "Vehicle can recover from invalid orientation or position"
+      ]
+    },
+    {
+      "id": "M4",
+      "name": "Playable vertical slice",
+      "status": "NOT_STARTED",
+      "deliverables": [
+        "One mission from start to completion",
+        "Basic traffic and pedestrian prototype",
+        "Basic police/wanted response"
+      ],
+      "acceptance": [
+        "Mission success/failure states are testable",
+        "Traffic/pedestrian behavior has bounded runtime cost",
+        "Police state transitions are reproducible"
+      ]
+    },
+    {
+      "id": "M5",
+      "name": "Persistence and performance",
+      "status": "NOT_STARTED",
+      "deliverables": [
+        "Save/load for explicitly supported state",
+        "Profiling baseline",
+        "Packaged Windows build"
+      ],
+      "acceptance": [
+        "Save/load survives application restart",
+        "Packaged build launches on a clean Windows environment",
+        "Performance targets measured on declared hardware"
+      ]
+    }
+  ],
+  "status_definitions": {
+    "NOT_STARTED": "No implementation evidence",
+    "IN_PROGRESS": "Work has started but acceptance criteria are incomplete",
+    "BLOCKED": "Cannot proceed due to a named dependency or decision",
+    "IMPLEMENTED_UNVERIFIED": "Implementation exists but required verification has not passed",
+    "DONE_VERIFIED": "Acceptance criteria passed with recorded evidence"
+  },
+  "external_dependencies": [
+    {
+      "name": "Unreal Engine installation",
+      "action": "User installs an agreed UE5 version locally",
+      "required_for": "M0"
+    },
+    {
+      "name": "Git LFS",
+      "action": "Install and configure if large binary assets are committed",
+      "required_for": "Content assets"
+    }
+  ],
+  "verification_policy": {
+    "current_repository_state": "Documentation only until an Unreal project is generated",
+    "no_claim_without_evidence": true,
+    "required_evidence": [
+      "Exact engine version",
+      "Build output",
+      "PIE/manual test notes",
+      "Commit SHA"
+    ]
+  }
+}
