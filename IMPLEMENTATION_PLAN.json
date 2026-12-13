@@ -59,14 +59,23 @@
       "name": "Rome-inspired district blockout",
       "status": "IMPLEMENTED_UNVERIFIED",
       "deliverables": [
-        "One compact original district",
-        "Roads, sidewalks, landmarks and collision",
-        "Basic navigation boundaries"
+        "Generic procedural street-grid blockout actor",
+        "Garbatella microdistrict C++ actor inspired by Piazza Benedetto Brin urban form",
+        "Primary road, crossing road, sidewalks, small piazza, low-rise building masses, facade windows and entrances",
+        "Collision for roads, pavements and building masses",
+        "Reference and editor setup notes in Docs/GARBATELLA_MICRODISTRICT.md"
       ],
       "acceptance": [
         "Player can traverse the district without getting stuck",
         "World scale and traversal loop documented",
-        "No copied proprietary map or unlicensed assets"
+        "No copied proprietary map or unlicensed assets",
+        "ROCGarbatellaMicroDistrict compiles and can be placed in a level",
+        "PIE screenshot and manual traversal check recorded"
+      ],
+      "limitations": [
+        "Source actor is a greybox; it is not photorealistic",
+        "No generated .umap or Content assets are included yet",
+        "Local UE 5.9 Development Editor build and PIE remain unverified"
       ]
     },
     {
@@ -129,13 +138,18 @@
       "required_for": "M0"
     },
     {
+      "name": "Visual Studio C++ toolchain and .NET Framework SDK component",
+      "action": "Install required components for the local UE 5.9 build tools",
+      "required_for": "Local Development Editor build"
+    },
+    {
       "name": "Git LFS",
       "action": "Install and configure if large binary assets are committed",
       "required_for": "Content assets"
     }
   ],
   "verification_policy": {
-    "current_repository_state": "Unreal Engine 5.9.0 C++ project shell and initial character, interaction, and district blockout source are present on main; local build and PIE verification remain pending.",
+    "current_repository_state": "Unreal Engine 5.9.0 C++ source includes initial character, interaction, generic district blockout, and a new Garbatella microdistrict greybox actor. Local Development Editor build, actor placement, and PIE traversal remain pending.",
     "no_claim_without_evidence": true,
     "required_evidence": [
       "Exact engine version",
