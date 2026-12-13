@@ -2,15 +2,20 @@
 
 #include "Camera/CameraComponent.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "Gameplay/Player/ROCPlayerCharacter.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 
 AROCVehiclePawn::AROCVehiclePawn(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
@@ -58,6 +63,24 @@ void AROCVehiclePawn::PawnClientRestart()
 	}
 }
 
+void AROCVehiclePawn::UnPossessed()
+{
+	APlayerController* PreviousPlayerController = Cast<APlayerController>(GetController());
+	if (IsValid(PreviousPlayerController) && VehicleMappingContext)
+	{
+		if (ULocalPlayer* LocalPlayer = PreviousPlayerController->GetLocalPlayer())
+		{
+			if (UEnhancedInputLocalPlayerSubsystem* InputSubsystem =
+				ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(LocalPlayer))
+			{
+				InputSubsystem->RemoveMappingContext(VehicleMappingContext);
+			}
+		}
+	}
+
+	Super::UnPossessed();
+}
+
 void AROCVehiclePawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
@@ -96,6 +119,10 @@ void AROCVehiclePawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 	if (ResetVehicleAction)
 	{
 		EnhancedInput->BindAction(ResetVehicleAction, ETriggerEvent::Started, this, &AROCVehiclePawn::ResetVehicle);
+	}
+	if (ExitVehicleAction)
+	{
+		EnhancedInput->BindAction(ExitVehicleAction, ETriggerEvent::Started, this, &AROCVehiclePawn::ExitVehicle);
 	}
 }
 
@@ -162,5 +189,132 @@ void AROCVehiclePawn::ResetVehicle()
 		Movement->SetBrakeInput(1.0f);
 		Movement->SetSteeringInput(0.0f);
 		Movement->SetHandbrakeInput(true);
+	}
+}
+
+bool AROCVehiclePawn::CanInteract_Implementation(AActor* InteractingActor) const
+{
+	const AROCPlayerCharacter* Character = Cast<AROCPlayerCharacter>(InteractingActor);
+	if (!IsValid(Character) || bIsOccupied || IsValid(StoredDriverCharacter))
+	{
+		return false;
+	}
+
+	return IsValid(Cast<APlayerController>(Character->GetController()));
+}
+
+void AROCVehiclePawn::Interact_Implementation(AActor* InteractingActor)
+{
+	AROCPlayerCharacter* Character = Cast<AROCPlayerCharacter>(InteractingActor);
+	APlayerController* PlayerController = IsValid(Character)
+		? Cast<APlayerController>(Character->GetController())
+		: nullptr;
+
+	if (!IsValid(Character) || !IsValid(PlayerController) || bIsOccupied)
+	{
+		return;
+	}
+
+	StoredDriverCharacter = Character;
+	StoredDriverController = PlayerController;
+	bIsOccupied = true;
+
+	Character->SetActorHiddenInGame(true);
+	Character->SetActorEnableCollision(false);
+	PlayerController->Possess(this);
+
+	if (PlayerController->GetPawn() != this)
+	{
+		// Fail closed: restore the character if possession did not succeed.
+		Character->SetActorHiddenInGame(false);
+		Character->SetActorEnableCollision(true);
+		StoredDriverCharacter = nullptr;
+		StoredDriverController = nullptr;
+		bIsOccupied = false;
+	}
+}
+
+bool AROCVehiclePawn::FindSafeExitTransform(FVector& OutLocation, FRotator& OutRotation) const
+{
+	if (!IsValid(StoredDriverCharacter) || !GetWorld())
+	{
+		return false;
+	}
+
+	const UCapsuleComponent* Capsule = StoredDriverCharacter->GetCapsuleComponent();
+	if (!IsValid(Capsule))
+	{
+		return false;
+	}
+
+	const float Radius = Capsule->GetScaledCapsuleRadius();
+	const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+	const FVector Directions[] = { GetActorRightVector(), -GetActorRightVector(), -GetActorForwardVector() };
+	const FRotator ExitRotation(0.0f, GetActorRotation().Yaw, 0.0f);
+
+	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(ROCVehicleExit), false);
+	QueryParams.AddIgnoredActor(this);
+	QueryParams.AddIgnoredActor(StoredDriverCharacter);
+
+	for (const FVector& Direction : Directions)
+	{
+		FVector Candidate = GetActorLocation() + Direction * ExitDistance;
+		Candidate.Z = GetActorLocation().Z + HalfHeight + 10.0f;
+
+		const FCollisionShape CapsuleShape = FCollisionShape::MakeCapsule(Radius, HalfHeight);
+		const bool bBlocked = GetWorld()->OverlapBlockingTestByChannel(
+			Candidate, FQuat::Identity, ECC_Pawn, CapsuleShape, QueryParams);
+
+		if (!bBlocked)
+		{
+			OutLocation = Candidate;
+			OutRotation = ExitRotation;
+			return true;
+		}
+	}
+
+	return false;
+}
+
+void AROCVehiclePawn::ExitVehicle()
+{
+	if (!bIsOccupied || !IsValid(StoredDriverCharacter) || !IsValid(StoredDriverController))
+	{
+		return;
+	}
+
+	if (StoredDriverController->GetPawn() != this)
+	{
+		return;
+	}
+
+	FVector ExitLocation;
+	FRotator ExitRotation;
+	if (!FindSafeExitTransform(ExitLocation, ExitRotation))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Cannot exit vehicle: no safe exit location is available."));
+		return;
+	}
+
+	AROCPlayerCharacter* Character = StoredDriverCharacter;
+	APlayerController* PlayerController = StoredDriverController;
+
+	Character->SetActorLocationAndRotation(ExitLocation, ExitRotation, false, nullptr, ETeleportType::TeleportPhysics);
+	Character->SetActorHiddenInGame(false);
+	Character->SetActorEnableCollision(true);
+	PlayerController->Possess(Character);
+
+	if (PlayerController->GetPawn() == Character)
+	{
+		bIsOccupied = false;
+		StoredDriverCharacter = nullptr;
+		StoredDriverController = nullptr;
+	}
+	else
+	{
+		// Preserve a valid occupied state if the possession transition fails.
+		Character->SetActorHiddenInGame(true);
+		Character->SetActorEnableCollision(false);
+		PlayerController->Possess(this);
 	}
 }
