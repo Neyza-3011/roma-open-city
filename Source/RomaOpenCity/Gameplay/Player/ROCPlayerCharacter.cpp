@@ -3,6 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "Gameplay/Interaction/ROCInteractionComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -42,6 +43,8 @@ AROCPlayerCharacter::AROCPlayerCharacter()
 	FirstPersonCamera->SetRelativeLocation(FVector(0.0f, 0.0f, 64.0f));
 	FirstPersonCamera->bUsePawnControlRotation = true;
 	FirstPersonCamera->SetActive(false);
+
+	InteractionComponent = CreateDefaultSubobject<UROCInteractionComponent>(TEXT("InteractionComponent"));
 }
 
 void AROCPlayerCharacter::BeginPlay()
@@ -112,6 +115,10 @@ void AROCPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	{
 		EnhancedInput->BindAction(ToggleViewAction, ETriggerEvent::Started, this, &AROCPlayerCharacter::ToggleViewMode);
 	}
+	if (InteractAction)
+	{
+		EnhancedInput->BindAction(InteractAction, ETriggerEvent::Started, this, &AROCPlayerCharacter::TryInteract);
+	}
 }
 
 void AROCPlayerCharacter::Move(const FInputActionValue& Value)
@@ -154,6 +161,14 @@ void AROCPlayerCharacter::StartSprint()
 void AROCPlayerCharacter::StopSprint()
 {
 	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+}
+
+void AROCPlayerCharacter::TryInteract()
+{
+	if (InteractionComponent)
+	{
+		InteractionComponent->TryInteract();
+	}
 }
 
 void AROCPlayerCharacter::SetFirstPersonView(bool bEnableFirstPerson)
