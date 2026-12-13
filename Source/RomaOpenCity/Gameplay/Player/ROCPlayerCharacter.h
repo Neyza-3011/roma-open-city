@@ -7,6 +7,7 @@
 class UCameraComponent;
 class UInputAction;
 class UInputMappingContext;
+class UROCInteractionComponent;
 class USpringArmComponent;
 struct FInputActionValue;
 
@@ -41,6 +42,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ROMA|Camera")
 	TObjectPtr<UCameraComponent> FirstPersonCamera;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ROMA|Interaction")
+	TObjectPtr<UROCInteractionComponent> InteractionComponent;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ROMA|Input")
 	TObjectPtr<UInputMappingContext> DefaultMappingContext;
 
@@ -59,6 +63,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ROMA|Input")
 	TObjectPtr<UInputAction> ToggleViewAction;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ROMA|Input")
+	TObjectPtr<UInputAction> InteractAction;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ROMA|Movement", meta = (ClampMin = "100.0", Units = "cm/s"))
 	float WalkSpeed = 450.0f;
 
@@ -75,6 +82,7 @@ protected:
 	void StopJump();
 	void StartSprint();
 	void StopSprint();
+	void TryInteract();
 
 private:
 	bool bIsFirstPerson = false;
