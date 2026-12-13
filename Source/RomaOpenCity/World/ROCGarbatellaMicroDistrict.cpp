@@ -62,7 +62,7 @@ void AROCGarbatellaMicroDistrict::OnConstruction(const FTransform& Transform)
 
 	const float S = FMath::Clamp(DistrictScale, 0.5f, 2.0f);
 	const float RoadZ = 0.0f;
-	const float SidewalkZ = 18.0f;
+	const float SidewalkZ = 15.0f * S;
 	const float RoadWidth = 1000.0f * S;
 	const float SidewalkWidth = 220.0f * S;
 
@@ -73,15 +73,15 @@ void AROCGarbatellaMicroDistrict::OnConstruction(const FTransform& Transform)
 	for (const float Side : {-1.0f, 1.0f})
 	{
 		AddBox(PavementInstances, FVector(-6500.0f * S, Side * (RoadWidth * 0.5f + SidewalkWidth * 0.5f), SidewalkZ),
-			FVector(11000.0f * S, SidewalkWidth, 36.0f * S));
+			FVector(11000.0f * S, SidewalkWidth, 30.0f * S));
 		AddBox(PavementInstances, FVector(8000.0f * S, Side * (RoadWidth * 0.5f + SidewalkWidth * 0.5f), SidewalkZ),
-			FVector(8000.0f * S, SidewalkWidth, 36.0f * S));
+			FVector(8000.0f * S, SidewalkWidth, 30.0f * S));
 		AddBox(PavementInstances, FVector(5200.0f * S + Side * (425.0f * S + SidewalkWidth * 0.5f), 0.0f, SidewalkZ),
-			FVector(SidewalkWidth, 13500.0f * S, 36.0f * S));
+			FVector(SidewalkWidth, 13500.0f * S, 30.0f * S));
 	}
 
-	// Piazza-like pedestrian space. Its raised slab intentionally covers the road at the junction.
-	AddBox(PavementInstances, FVector(-5600.0f * S, 0.0f, 28.0f * S), FVector(4700.0f * S, 3900.0f * S, 56.0f * S));
+	// Piazza-like pedestrian space raised slightly above the road surface.
+	AddBox(PavementInstances, FVector(-5600.0f * S, 0.0f, 20.0f * S), FVector(4700.0f * S, 3900.0f * S, 40.0f * S));
 
 	const float H = FMath::Clamp(BuildingHeight, 800.0f, 1600.0f) * S;
 	const float W = 2600.0f * S;
@@ -99,8 +99,9 @@ void AROCGarbatellaMicroDistrict::OnConstruction(const FTransform& Transform)
 	AddResidentialBuilding(FVector(1000.0f * S, -2050.0f * S, 0.0f), FVector(W, D, H * 1.05f), 4);
 	AddResidentialBuilding(FVector(8900.0f * S, -2050.0f * S, 0.0f), FVector(W, D, H), 3);
 
-	AddBox(PavementInstances, FVector(-5600.0f * S, 2050.0f * S, 38.0f * S), FVector(4700.0f * S, 180.0f * S, 76.0f * S));
-	AddBox(PavementInstances, FVector(-5600.0f * S, -2050.0f * S, 38.0f * S), FVector(4700.0f * S, 180.0f * S, 76.0f * S));
+	// Low curbs around the piazza; kept separate from the main building collision.
+	AddBox(PavementInstances, FVector(-5600.0f * S, 2050.0f * S, 25.0f * S), FVector(4700.0f * S, 180.0f * S, 20.0f * S));
+	AddBox(PavementInstances, FVector(-5600.0f * S, -2050.0f * S, 25.0f * S), FVector(4700.0f * S, 180.0f * S, 20.0f * S));
 }
 
 void AROCGarbatellaMicroDistrict::AddResidentialBuilding(const FVector& Center, const FVector& Footprint, int32 Floors)
