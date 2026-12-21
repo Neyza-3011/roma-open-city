@@ -9,6 +9,9 @@ public class RomaOpenCity : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
+		// Project headers use module-root-relative paths such as Gameplay/Interaction/...
+		PublicIncludePaths.Add(ModuleDirectory);
+
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "ChaosVehicles" });
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
